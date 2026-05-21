@@ -1,0 +1,56 @@
+name: CI/CD - MarkUp
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  api-tests:
+    name: Testar API Node.js
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependências da API
+        working-directory: ./api
+        run: npm install
+
+      - name: Rodar testes unitários da API
+        working-directory: ./api
+        run: npm test
+
+  web-build:
+    name: Build da Web React
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependências da Web
+        working-directory: ./web
+        run: npm install
+
+      - name: Gerar build da Web
+        working-directory: ./web
+        run: npm run build
+
+      - name: Publicar artefato do build
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-react-markup
+          path: web/dist
